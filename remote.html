@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>REMOTE</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{
+    background:#000;color:#fff;
+    font-family:'Courier New',monospace;
+    min-height:100vh;padding:12px;
+    overflow-x:hidden;
+  }
+
+  /* ecran connexion */
+  #connectScreen{
+    display:flex;flex-direction:column;gap:16px;
+    align-items:center;justify-content:center;
+    min-height:90vh;
+  }
+  #connectScreen h1{
+    font-size:32px;letter-spacing:0.2em;color:#00f0ff;
+  }
+  #idInput{
+    width:100%;max-width:300px;
+    padding:16px;font-size:18px;
+    background:#111;border:2px solid #00f0ff;
+    color:#fff;text-align:center;font-family:inherit;
+    letter-spacing:0.1em;border-radius:0;
+  }
+  #connectBtn{
+    padding:16px 32px;font-size:18px;font-weight:bold;
+    background:#ff00d4;color:#000;border:none;
+    letter-spacing:0.2em;cursor:pointer;
+    font-family:inherit;
+  }
+  #status{
+    font-size:14px;color:#888;min-height:20px;
+  }
+  #status.error{color:#ff4444;}
+  #status.ok{color:#00ff88;}
+
+  /* ecran controles */
+  #remoteScreen{display:none;}
+  #remoteScreen.active{display:block;}
+
+  .section{
+    margin-bottom:14px;
+  }
+  .section-title{
+    font-size:11px;color:#666;letter-spacing:0.2em;
+    margin-bottom:6px;padding-left:4px;
+  }
+
+  .grid{
+    display:grid;gap:6px;
+  }
+  .grid-4{grid-template-columns:repeat(4, 1fr);}
+  .grid-3{grid-template-columns:repeat(3, 1fr);}
+  .grid-6{grid-template-columns:repeat(6, 1fr);}
+
+  .btn{
+    padding:14px 4px;
+    background:#111;color:#fff;
+    border:1px solid #333;
+    font-family:inherit;font-size:13px;font-weight:bold;
+    letter-spacing:0.05em;
+    cursor:pointer;
+    user-select:none;-webkit-user-select:none;
+    transition:all 0.05s;
+    text-align:center;
+  }
+  .btn:active{
+    background:#fff;color:#000;
+    transform:scale(0.95);
+  }
+  .btn.cyan{border-color:#00f0ff;color:#00f0ff;}
+  .btn.cyan:active{background:#00f0ff;color:#000;}
+  .btn.magenta{border-color:#ff00d4;color:#ff00d4;}
+  .btn.magenta:active{background:#ff00d4;color:#000;}
+  .btn.green{border-color:#00ff88;color:#00ff88;}
+  .btn.green:active{background:#00ff88;color:#000;}
+  .btn.yellow{border-color:#ffd000;color:#ffd000;}
+  .btn.yellow:active{background:#ffd000;color:#000;}
+  .btn.big{padding:22px 4px;font-size:16px;}
+
+  #disconnect{
+    margin-top:20px;width:100%;padding:10px;
+    background:transparent;color:#666;border:1px solid #333;
+    font-family:inherit;font-size:11px;letter-spacing:0.2em;
+  }
+</style>
+</head>
+<body>
+
+<!-- ECRAN DE CONNEXION -->
+<div id="connectScreen">
+  <h1>REMOTE</h1>
+  <p style="text-align:center;color:#888;font-size:13px;line-height:1.5;">
+    Entre l'ID affiche<br>sur l'ecran du laptop
+  </p>
+  <input type="text" id="idInput" placeholder="giovan-xxxx-xxx" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <button id="connectBtn">CONNECT</button>
+  <div id="status"></div>
+</div>
+
+<!-- ECRAN TELECOMMANDE -->
+<div id="remoteScreen">
+
+  <div class="section">
+    <div class="section-title">SHADERS</div>
+    <div class="grid grid-4">
+      <button class="btn cyan" data-key="1">1<br><small style="font-size:9px;opacity:0.6;">PHANTOM</small></button>
+      <button class="btn cyan" data-key="2">2<br><small style="font-size:9px;opacity:0.6;">PYRAMID</small></button>
+      <button class="btn cyan" data-key="3">3<br><small style="font-size:9px;opacity:0.6;">TUNNEL</small></button>
+      <button class="btn cyan" data-key="4">4<br><small style="font-size:9px;opacity:0.6;">DARTS</small></button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">DROPS</div>
+    <div class="grid grid-3">
+      <button class="btn magenta big" data-key="d">D<br><small style="font-size:9px;opacity:0.6;">CLASSIC</small></button>
+      <button class="btn magenta big" data-key="g">G<br><small style="font-size:9px;opacity:0.6;">→ SHADER 4</small></button>
+      <button class="btn magenta big" data-key="x">X<br><small style="font-size:9px;opacity:0.6;">+ BOOST</small></button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">EFFETS</div>
+    <div class="grid grid-4">
+      <button class="btn" data-key=" ">FLASH</button>
+      <button class="btn" data-key="s">STROBE</button>
+      <button class="btn" data-key="i">INVERT</button>
+      <button class="btn" data-key="z">ZOOM</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">VITESSE</div>
+    <div class="grid grid-3">
+      <button class="btn yellow" data-key="-">- SLOW</button>
+      <button class="btn yellow" data-key="0">RESET</button>
+      <button class="btn yellow" data-key="+">+ FAST</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">TEXTES & PHOTOS</div>
+    <div class="grid grid-4">
+      <button class="btn green" data-key="n">NAME</button>
+      <button class="btn green" data-key="b">HBD</button>
+      <button class="btn green" data-key="c">PHOTO COIN</button>
+      <button class="btn green" data-key="a">AUTO ON/OFF</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">PHOTOS PLEIN ECRAN (F1-F12)</div>
+    <div class="grid grid-6">
+      <button class="btn" data-key="F1">1</button>
+      <button class="btn" data-key="F2">2</button>
+      <button class="btn" data-key="F3">3</button>
+      <button class="btn" data-key="F4">4</button>
+      <button class="btn" data-key="F5">5</button>
+      <button class="btn" data-key="F6">6</button>
+      <button class="btn" data-key="F7">7</button>
+      <button class="btn" data-key="F8">8</button>
+      <button class="btn" data-key="F9">9</button>
+      <button class="btn" data-key="F10">10</button>
+      <button class="btn" data-key="F12">11</button>
+      <button class="btn" data-key="F12">12</button>
+    </div>
+  </div>
+
+  <button id="disconnect">DECONNECTER</button>
+</div>
+
+<script>
+let conn = null;
+const status = document.getElementById('status');
+const connectScreen = document.getElementById('connectScreen');
+const remoteScreen = document.getElementById('remoteScreen');
+
+const peer = new Peer();
+
+peer.on('open', myId => {
+  console.log('Remote peer ready, my id:', myId);
+});
+
+peer.on('error', err => {
+  console.error('Peer error:', err);
+  status.textContent = 'Erreur: ' + err.type;
+  status.className = 'error';
+});
+
+document.getElementById('connectBtn').addEventListener('click', ()=>{
+  const targetId = document.getElementById('idInput').value.trim();
+  if(!targetId){
+    status.textContent = 'Entre un ID';
+    status.className = 'error';
+    return;
+  }
+  status.textContent = 'Connexion...';
+  status.className = '';
+
+  conn = peer.connect(targetId, { reliable: false });
+
+  conn.on('open', ()=>{
+    status.textContent = 'CONNECTE !';
+    status.className = 'ok';
+    setTimeout(()=>{
+      connectScreen.style.display = 'none';
+      remoteScreen.classList.add('active');
+    }, 500);
+  });
+
+  conn.on('close', ()=>{
+    connectScreen.style.display = 'flex';
+    remoteScreen.classList.remove('active');
+    status.textContent = 'Deconnecte';
+    status.className = 'error';
+  });
+
+  conn.on('error', err => {
+    status.textContent = 'Erreur: ' + err;
+    status.className = 'error';
+  });
+});
+
+// envoyer les commandes au laptop
+document.querySelectorAll('.btn[data-key]').forEach(btn => {
+  btn.addEventListener('click', ()=>{
+    if(conn && conn.open){
+      conn.send(btn.dataset.key);
+      // petit feedback haptique sur iPhone
+      if(navigator.vibrate) navigator.vibrate(20);
+    }
+  });
+});
+
+document.getElementById('disconnect').addEventListener('click', ()=>{
+  if(conn) conn.close();
+});
+
+// empeche le scroll quand on tape sur les boutons
+document.addEventListener('touchmove', e => {
+  if(e.target.classList.contains('btn')) e.preventDefault();
+}, { passive: false });
+</script>
+
+</body>
+</html>
